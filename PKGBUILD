@@ -63,7 +63,7 @@ build() {
     --localstatedir=/var \
     --mandir=/usr/share/man \
     --with-pgtk \
-    --with-native-compilation=yes \
+    --with-native-compilation=aot \
     --with-tree-sitter \
     --with-modules \
     --with-sqlite3 \
