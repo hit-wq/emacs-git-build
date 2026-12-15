@@ -85,13 +85,5 @@ package() {
   cd "$srcdir/emacs-git"
   make DESTDIR="$pkgdir" install
 
-  # 避免与 Arch 官方 ctags 包文件冲突 
-  if [[ -e "$pkgdir/usr/bin/ctags" ]]; then
-    mv "$pkgdir/usr/bin/ctags" "$pkgdir/usr/bin/ctags.emacs"
-  fi
-  if [[ -e "$pkgdir/usr/share/man/man1/ctags.1.gz" ]]; then
-    mv "$pkgdir/usr/share/man/man1/ctags.1.gz" "$pkgdir/usr/share/man/man1/ctags.emacs.1.gz"
-  fi
-
   chown -R root:root "$pkgdir"
 }
