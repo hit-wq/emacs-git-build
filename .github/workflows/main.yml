@@ -34,6 +34,7 @@ jobs:
               echo "%wheel ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/wheel
 
               cp /work/PKGBUILD /home/builder/PKGBUILD
+              cp /work/*.patch /home/builder/ 2>/dev/null || true
               chown -R builder:builder /home/builder
 
               su - builder -c "cd /home/builder && makepkg -s --noconfirm"

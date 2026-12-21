@@ -1,0 +1,60 @@
+diff --git a/src/image.c b/src/image.c
+--- a/src/image.c
++++ b/src/image.c
+@@ -344,7 +344,7 @@ cr_create_surface_from_pix_containers (Emacs_Pix_Container pimg,
+ }
+ 
+ static void
+-cr_put_image_to_cr_data (struct image *img)
++cr_put_image_to_cr_data (struct frame *f, struct image *img)
+ {
+   cairo_pattern_t *pattern = NULL;
+   cairo_surface_t *surface = cr_create_surface_from_pix_containers (img->pixmap,
+@@ -380,9 +380,14 @@ cr_put_image_to_cr_data (struct image *img)
+ 	 much faster than drawing patterns.  */
+ 
+       cairo_format_t format = cairo_image_surface_get_format (surface);
++      double scale = FRAME_SCALE_FACTOR (f);
++      if (scale < 1.0)
++	scale = 1.0;
+ 
+-      surface = cairo_surface_create_similar_image (surface, format,
+-						    img->width, img->height);
++      surface = cairo_surface_create_similar_image
++	(surface, format,
++	 ceil (img->width * scale), ceil (img->height * scale));
++      cairo_surface_set_device_scale (surface, scale, scale);
+ 
+       cairo_t *cr = cairo_create (surface);
+ 
+@@ -1911,7 +1916,7 @@ prepare_image_for_display (struct frame *f, struct image *img)
+ 	     we have img->pixmap->data/img->mask->data.  */
+ 	  IMAGE_BACKGROUND (img, f, img->pixmap);
+ 	  IMAGE_BACKGROUND_TRANSPARENT (img, f, img->mask);
+-	  cr_put_image_to_cr_data (img);
++	  cr_put_image_to_cr_data (f, img);
+ 	  if (img->cr_data == NULL)
+ 	    {
+ 	      img->load_failed_p = 1;
+diff --git a/src/pgtkterm.c b/src/pgtkterm.c
+--- a/src/pgtkterm.c
++++ b/src/pgtkterm.c
+@@ -2246,7 +2246,17 @@ pgtk_cr_draw_image (struct frame *f, Emacs_GC *gc, cairo_pattern_t *image,
+   if (format != CAIRO_FORMAT_A8 && format != CAIRO_FORMAT_A1)
+     {
+       if (surface)
+-	cairo_set_source_surface (cr, surface, 0, 0);
++	{
++	  double surf_sx = 1.0, surf_sy = 1.0;
++	  double target_sx = 1.0, target_sy = 1.0;
++	  cairo_surface_get_device_scale (surface, &surf_sx, &surf_sy);
++	  cairo_surface_get_device_scale (cairo_get_target (cr),
++					  &target_sx, &target_sy);
++	  if (surf_sx >= target_sx && surf_sy >= target_sy)
++	    cairo_set_source_surface (cr, surface, 0, 0);
++	  else
++	    cairo_set_source (cr, image);
++	}
+       else
+ 	cairo_set_source (cr, image);
+ 

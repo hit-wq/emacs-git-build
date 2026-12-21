@@ -33,8 +33,14 @@ depends=(
 )
 makedepends=('git' 'mold' 'texinfo')
 options=('!lto' '!debug')
-source=('emacs-git::git+https://github.com/emacs-mirror/emacs.git')
-sha256sums=('SKIP')
+source=(
+  'emacs-git::git+https://github.com/emacs-mirror/emacs.git'
+  'pgtk-hidpi-cr-surface.patch'
+)
+sha256sums=(
+  'SKIP'
+  '44cbcba4e407e9dd2caf69468fb21b1b92d6f8e763d77050600dad75b442f211'
+)
 
 pkgver() {
   cd "$srcdir/emacs-git"
@@ -45,6 +51,7 @@ pkgver() {
 
 prepare() {
   cd "$srcdir/emacs-git"
+  patch -p1 -N -i "$srcdir/pgtk-hidpi-cr-surface.patch"
   [[ -x configure ]] || ./autogen.sh
 }
 
